@@ -25,6 +25,11 @@ if (LINE.includes("\n")) throw new Error("entry must be a single line");
 // Rules also forbid links and wallet addresses in the text.
 if (/https?:\/\/|www\./i.test(LINE)) throw new Error("entry must not contain a link");
 if (/[1-9A-HJ-NP-Za-km-z]{32,44}/.test(LINE)) throw new Error("entry must not contain a wallet address");
+// The brief requires all five locks in the formula; refuse a build that
+// silently drops one (e.g. after a careless edit) instead of submitting it.
+for (const section of ["HOOK", "CAPTIONS", "BEATS", "TOOLS", "SERIES"]) {
+  if (!LINE.includes(section)) throw new Error(`entry is missing its ${section} section`);
+}
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outFile, LINE, "utf8");
